@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrativo — SECRET LOVE</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#24070E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Estado de carga inicial de sesión -->
+  <div id="auth-loading" class="auth-screen">
+    <div class="auth-card auth-card--center">
+      <p class="auth-loading-text">Verificando sesión...</p>
+    </div>
+  </div>
+
+  <!-- Pantalla de Login (Firebase Auth) -->
+  <main id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <img src="logo.png" alt="SECRET LOVE" class="auth-logo" width="130" height="130">
+      </div>
+      <h1 class="auth-title">SECRET LOVE</h1>
+      <p class="auth-subtitle">Panel Administrativo Privado</p>
+
+      <form id="login-form" class="admin-form" novalidate>
+        <div class="form-field">
+          <label for="login-email">Correo electrónico</label>
+          <input
+            type="email"
+            id="login-email"
+            autocomplete="email"
+            placeholder="propietaria@ejemplo.com"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Contraseña</label>
+          <input
+            type="password"
+            id="login-password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          >
+        </div>
+
+        <p id="login-error" class="form-alert form-alert--danger" hidden></p>
+
+        <button type="submit" id="login-submit" class="btn btn-primary btn-block">
+          Ingresar al panel
+        </button>
+      </form>
+
+      <a href="index.html" class="auth-back-link">Volver a la tienda pública</a>
+    </div>
+  </main>
+
+  <!-- Panel Administrativo -->
+  <div id="admin-shell" class="admin-shell" hidden>
+    <header class="admin-header">
+      <div class="admin-container admin-header__inner">
+        <div class="admin-header__brand">
+          <span class="admin-header__title">SECRET LOVE-MI OJITOS TE AMO</span>
+          <span class="admin-header__tag">Admin</span>
+        </div>
+        <div class="admin-header__actions">
+          <span class="admin-header__user" id="admin-user-email"></span>
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn-header-link">Ver tienda</a>
+          <button type="button" id="logout-btn" class="btn-header-logout">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="admin-tabs" aria-label="Secciones administrativas">
+      <div class="admin-container admin-tabs__inner">
+        <button type="button" class="admin-tab is-active" data-tab="dashboard">Resumen</button>
+        <button type="button" class="admin-tab" data-tab="productos">Productos</button>
+        <button type="button" class="admin-tab" data-tab="categorias">Categorías</button>
+        <button type="button" class="admin-tab" data-tab="inventario">Inventario</button>
+        <button type="button" class="admin-tab" data-tab="configuracion">Configuración</button>
+      </div>
+    </nav>
+
+    <main class="admin-main admin-container">
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="admin-section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Resumen de la boutique</h2>
+            <p class="section-desc">Estado actual del catálogo e inventario.</p>
+          </div>
+          <button type="button" id="quick-new-product-btn" class="btn btn-primary">
+            + Crear producto
+          </button>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <span class="metric-card__label">Productos activos</span>
+            <strong class="metric-card__value" id="metric-active-products">0</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-card__label">Categorías activas</span>
+            <strong class="metric-card__value" id="metric-active-categories">0</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-card__label">Productos agotados</span>
+            <strong class="metric-card__value metric-card__value--danger" id="metric-soldout-products">0</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-card__label">Alertas stock bajo (≤ 2)</span>
+            <strong class="metric-card__value metric-card__value--warning" id="metric-low-stock">0</strong>
+          </article>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card__header">
+            <h3>Alertas de stock bajo (≤ 2 unidades)</h3>
+          </div>
+          <div id="low-stock-list" class="low-stock-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: PRODUCTOS -->
+      <section id="tab-productos" class="admin-section" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Productos y fotografías</h2>
+            <p class="section-desc">Cada color es un producto independiente. Máximo 3 fotos por prenda.</p>
+          </div>
+          <button type="button" id="new-product-btn" class="btn btn-primary">
+            + Nuevo producto
+          </button>
+        </div>
+
+        <div class="toolbar-card">
+          <input
+            type="search"
+            id="prod-search"
+            class="toolbar-input"
+            placeholder="Buscar prenda por nombre..."
+            aria-label="Buscar producto"
+          >
+          <select id="prod-filter-category" class="toolbar-select" aria-label="Filtrar por categoría">
+            <option value="ALL">Todas las categorías</option>
+          </select>
+          <select id="prod-filter-status" class="toolbar-select" aria-label="Filtrar por estado">
+            <option value="ALL">Todos los estados</option>
+            <option value="activo">Activos</option>
+            <option value="inactivo">Inactivos</option>
+            <option value="agotado">Agotados</option>
+          </select>
+        </div>
+
+        <div id="products-list" class="admin-list"></div>
+      </section>
+
+      <!-- TAB: CATEGORÍAS -->
+      <section id="tab-categorias" class="admin-section" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Categorías dinámicas</h2>
+            <p class="section-desc">Solo las categorías activas con prendas en stock se muestran en la tienda.</p>
+          </div>
+          <button type="button" id="new-category-btn" class="btn btn-primary">
+            + Nueva categoría
+          </button>
+        </div>
+
+        <div id="categories-list" class="admin-list"></div>
+      </section>
+
+      <!-- TAB: INVENTARIO -->
+      <section id="tab-inventario" class="admin-section" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Control rápido de inventario</h2>
+            <p class="section-desc">Ajusta numéricamente el stock de cada talla al instante.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <input
+            type="search"
+            id="inv-search"
+            class="toolbar-input"
+            placeholder="Buscar producto para ajustar stock..."
+            aria-label="Buscar en inventario"
+          >
+        </div>
+
+        <div id="inventory-list" class="admin-list"></div>
+      </section>
+
+      <!-- TAB: CONFIGURACIÓN -->
+      <section id="tab-configuracion" class="admin-section" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Configuración de la tienda</h2>
+            <p class="section-desc">Personaliza WhatsApp de pedidos y textos públicos de la marca.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <form id="settings-form" class="panel-card admin-form" novalidate>
+            <h3>Datos públicos y WhatsApp</h3>
+
+            <div class="form-field">
+              <label for="cfg-whatsapp">Número de WhatsApp (con código de país, sin + ni espacios)</label>
+              <input
+                type="tel"
+                id="cfg-whatsapp"
+                placeholder="Ej. 59171234567"
+                inputmode="numeric"
+              >
+              <small class="field-hint">Las clientas enviarán su pedido a este número.</small>
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-eslogan">Eslogan principal</label>
+              <input type="text" id="cfg-eslogan" placeholder="Tu secreto mejor vestido">
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-frase">Frase secundaria</label>
+              <input type="text" id="cfg-frase" placeholder="Sensualidad que nace de ti">
+            </div>
+
+            <div class="form-field">
+              <label for="cfg-discrecion">Mensaje de discreción</label>
+              <input type="text" id="cfg-discrecion" placeholder="Entregas 100% discretas y seguras">
+            </div>
+
+            <p id="settings-feedback" class="form-alert" hidden></p>
+
+            <button type="submit" id="save-settings-btn" class="btn btn-primary">
+              Guardar configuración
+            </button>
+          </form>
+
+          <form id="password-form" class="panel-card admin-form" novalidate>
+            <h3>Seguridad de acceso (Firebase Auth)</h3>
+            <p class="panel-note">Actualiza la contraseña de tu cuenta administrativa cuando lo necesites.</p>
+
+            <div class="form-field">
+              <label for="pwd-current">Contraseña actual</label>
+              <input type="password" id="pwd-current" autocomplete="current-password" required>
+            </div>
+
+            <div class="form-field">
+              <label for="pwd-new">Nueva contraseña (mínimo 6 caracteres)</label>
+              <input type="password" id="pwd-new" autocomplete="new-password" required>
+            </div>
+
+            <div class="form-field">
+              <label for="pwd-confirm">Confirmar nueva contraseña</label>
+              <input type="password" id="pwd-confirm" autocomplete="new-password" required>
+            </div>
+
+            <p id="password-feedback" class="form-alert" hidden></p>
+
+            <button type="submit" id="save-password-btn" class="btn btn-outline">
+              Actualizar contraseña
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Crear / Editar Categoría -->
+  <div id="category-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 id="cat-modal-title">Nueva categoría</h3>
+        <button type="button" class="icon-close-btn" id="cat-modal-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="category-form" class="admin-form" novalidate>
+        <input type="hidden" id="cat-id">
+        <div class="form-field">
+          <label for="cat-nombre">Nombre de la categoría *</label>
+          <input type="text" id="cat-nombre" placeholder="Ej. Encaje, Satén, Bodys..." required>
+        </div>
+        <div class="form-field">
+          <label for="cat-orden">Orden de aparición</label>
+          <input type="number" id="cat-orden" min="0" step="1" value="1">
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cat-activa" checked>
+          <span>Categoría activa (visible si tiene stock disponible)</span>
+        </label>
+        <p id="cat-form-error" class="form-alert form-alert--danger" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cat-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="cat-save-btn">Guardar categoría</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Crear / Editar Producto -->
+  <div id="product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prod-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h3 id="prod-modal-title">Nuevo producto</h3>
+        <button type="button" class="icon-close-btn" id="prod-modal-close" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="product-form" class="admin-form" novalidate>
+        <input type="hidden" id="prod-id">
+
+        <div class="info-banner">
+          Recuerda: cada color es un producto independiente con sus propias fotografías, tallas y stock.
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="prod-nombre">Nombre (incluye el color) *</label>
+            <input type="text" id="prod-nombre" placeholder="Ej. Set Aurora — Borgoña" required>
+          </div>
+          <div class="form-field">
+            <label for="prod-categoria">Categoría *</label>
+            <select id="prod-categoria" required></select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="prod-precio">Precio en Bolivianos (Bs.) *</label>
+            <input type="number" id="prod-precio" min="1" step="0.5" placeholder="Ej. 220" required>
+          </div>
+          <div class="form-field">
+            <label for="prod-estado">Estado</label>
+            <select id="prod-estado">
+              <option value="activo">Activo (visible en tienda)</option>
+              <option value="inactivo">Inactivo (oculto)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="prod-descripcion">Descripción</label>
+          <textarea id="prod-descripcion" rows="2" placeholder="Describe detalles, sensación y estilo de la prenda..."></textarea>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="prod-tela">Tipo de tela</label>
+            <input type="text" id="prod-tela" placeholder="Ej. Encaje floral y tul">
+          </div>
+          <div class="form-field">
+            <label for="prod-ajuste">Ajuste</label>
+            <input type="text" id="prod-ajuste" placeholder="Ej. Tirantes regulables">
+          </div>
+          <div class="form-field">
+            <label for="prod-piezas">Piezas incluidas</label>
+            <input type="text" id="prod-piezas" placeholder="Ej. Brassier + tanga">
+          </div>
+        </div>
+
+        <!-- Fotografías comprimidas (máx 3) -->
+        <div class="subpanel">
+          <div class="subpanel__header">
+            <div>
+              <h4>Fotografías (máx. 3 por prenda)</h4>
+              <small class="field-hint">Se comprimen automáticamente desde tu celular (máx. 800 px). La primera es la principal.</small>
+            </div>
+            <label class="btn btn-outline btn-sm upload-label">
+              + Subir fotos
+              <input type="file" id="prod-photo-input" accept="image/*" multiple hidden>
+            </label>
+          </div>
+          <p id="photo-status" class="field-hint" hidden></p>
+          <div id="prod-photos-grid" class="photo-admin-grid"></div>
+        </div>
+
+        <!-- Tallas personalizadas e inventario -->
+        <div class="subpanel">
+          <div class="subpanel__header">
+            <div>
+              <h4>Tallas y stock disponible *</h4>
+              <small class="field-hint">Escribe cualquier talla libre (XS, S, M, 34B, Talla única...) y su cantidad real.</small>
+            </div>
+            <button type="button" id="add-size-row-btn" class="btn btn-outline btn-sm">+ Agregar talla</button>
+          </div>
+
+          <div class="quick-sizes">
+            <span class="quick-sizes__label">Sugerencias rápidas:</span>
+            <button type="button" class="quick-size-chip" data-size="XS">XS</button>
+            <button type="button" class="quick-size-chip" data-size="S">S</button>
+            <button type="button" class="quick-size-chip" data-size="M">M</button>
+            <button type="button" class="quick-size-chip" data-size="L">L</button>
+            <button type="button" class="quick-size-chip" data-size="XL">XL</button>
+            <button type="button" class="quick-size-chip" data-size="34B">34B</button>
+            <button type="button" class="quick-size-chip" data-size="36C">36C</button>
+            <button type="button" class="quick-size-chip" data-size="Talla única">Talla única</button>
+          </div>
+
+          <div id="prod-sizes-rows" class="size-rows"></div>
+        </div>
+
+        <p id="prod-form-error" class="form-alert form-alert--danger" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="prod-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="prod-save-btn">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="admin-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
