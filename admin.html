@@ -289,7 +289,7 @@
         <input type="hidden" id="cat-id">
         <div class="form-field">
           <label for="cat-nombre">Nombre de la categoría *</label>
-          <input type="text" id="cat-nombre" placeholder="Ej. Encaje, Satén, Bodys..." required>
+          <input type="text" id="cat-nombre" placeholder="" required>
         </div>
         <div class="form-field">
           <label for="cat-orden">Orden de aparición</label>
@@ -315,18 +315,19 @@
         <h3 id="prod-modal-title">Nuevo producto</h3>
         <button type="button" class="icon-close-btn" id="prod-modal-close" aria-label="Cerrar">&times;</button>
       </div>
+      
 
       <form id="product-form" class="admin-form" novalidate>
         <input type="hidden" id="prod-id">
 
         <div class="info-banner">
-          Recuerda: cada color es un producto independiente con sus propias fotografías, tallas y stock.
+          ANIMO MI OJITOS       TE AMO MUCHO
         </div>
 
         <div class="form-grid-2">
           <div class="form-field">
             <label for="prod-nombre">Nombre (incluye el color) *</label>
-            <input type="text" id="prod-nombre" placeholder="Ej. Set Aurora — Borgoña" required>
+            <input type="text" id="prod-nombre" placeholder="" required>
           </div>
           <div class="form-field">
             <label for="prod-categoria">Categoría *</label>
@@ -337,7 +338,7 @@
         <div class="form-grid-2">
           <div class="form-field">
             <label for="prod-precio">Precio en Bolivianos (Bs.) *</label>
-            <input type="number" id="prod-precio" min="1" step="0.5" placeholder="Ej. 220" required>
+            <input type="number" id="prod-precio" min="1" step="0.5" placeholder="" required>
           </div>
           <div class="form-field">
             <label for="prod-estado">Estado</label>
@@ -350,21 +351,21 @@
 
         <div class="form-field">
           <label for="prod-descripcion">Descripción</label>
-          <textarea id="prod-descripcion" rows="2" placeholder="Describe detalles, sensación y estilo de la prenda..."></textarea>
+          <textarea id="prod-descripcion" rows="2" placeholder="Describe detalles y estilo de la prenda..."></textarea>
         </div>
 
         <div class="form-grid-3">
           <div class="form-field">
             <label for="prod-tela">Tipo de tela</label>
-            <input type="text" id="prod-tela" placeholder="Ej. Encaje floral y tul">
+            <input type="text" id="prod-tela" placeholder="">
           </div>
           <div class="form-field">
             <label for="prod-ajuste">Ajuste</label>
-            <input type="text" id="prod-ajuste" placeholder="Ej. Tirantes regulables">
+            <input type="text" id="prod-ajuste" placeholder="">
           </div>
           <div class="form-field">
             <label for="prod-piezas">Piezas incluidas</label>
-            <input type="text" id="prod-piezas" placeholder="Ej. Brassier + tanga">
+            <input type="text" id="prod-piezas" placeholder="">
           </div>
         </div>
 
@@ -373,7 +374,7 @@
           <div class="subpanel__header">
             <div>
               <h4>Fotografías (máx. 3 por prenda)</h4>
-              <small class="field-hint">Se comprimen automáticamente desde tu celular (máx. 800 px). La primera es la principal.</small>
+              <small class="field-hint">La primera es la principal.</small>
             </div>
             <label class="btn btn-outline btn-sm upload-label">
               + Subir fotos
